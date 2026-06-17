@@ -1,0 +1,4 @@
+interface:
+  display_name: "I Have Some Token Left"
+  short_description: "Find small cleanup or test PRs"
+  default_prompt: "Use $i-have-some-token-left to find and implement a small high-confidence cleanup or test-coverage PR."
