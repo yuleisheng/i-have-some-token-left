@@ -7,6 +7,16 @@ description: Opportunistic repository maintenance workflow. Use when the user in
 
 Use this skill to turn spare agent time into a small, reviewable maintenance PR.
 
+## Required Decision Rules
+
+Treat these as hard gates, not preferences.
+
+- Before editing files in `cleanup` or `add-test`, document candidate opportunities in the audit note. If the audit note cannot be written, include the full opportunity table in the final response instead.
+- Do not stop after the first plausible opportunity. Aim for 3-7 credible candidates when the scope supports it. If fewer than three are found, document the search surfaces checked and why no more credible opportunities were found.
+- If the audit note path cannot be written, the final response must include the full audit table using the same fields as the audit note: ID, priority, mode, status, files, rationale, confidence, verification, and recommended action.
+- For implementation modes, PR publishing is required by default after verification. If publishing is prohibited or unsafe, mark publishing as blocked and include the blocker reason, current branch, changed files, suggested PR title, suggested PR body, and verification run.
+- Finish every run with the final compliance checklist.
+
 ## Invocation
 
 Accept these forms:
@@ -71,7 +81,7 @@ Use UTC for the timestamp. If writing a local note is not appropriate for the ho
 4. Inspect the requested path or repository root using fast search tools. For cleanup, check references before deleting. For add-test, inspect nearby tests and coverage signals when available.
 5. Identify several candidate opportunities before selecting work. As a default heuristic, look for about 3-7 credible opportunities when the scope is large enough. If fewer than three credible opportunities exist, record what surfaces were checked and why the list is short.
 6. Rank opportunities by priority, impact, confidence, isolation, and verification cost.
-7. Write or update an audit note for every run when local file writes are appropriate. Use it as the coordination record, not as a committed artifact by default.
+7. Write or update an audit note for every run when local file writes are appropriate. Use it as the coordination record, not as a committed artifact by default. If the note cannot be written, continue only if the full audit table will be included inline in the final response.
 8. Select up to three non-overlapping opportunities. Prefer one excellent small opportunity over three mediocre ones.
 9. If the host supports subagents or parallel workers, delegate up to three workstreams, one opportunity each. If not, execute sequentially. The coordinator remains responsible for final integration, review, and verification.
 10. Implement narrowly. Keep diffs small enough that a reviewer can understand the PR quickly.
@@ -133,7 +143,7 @@ Short-list rationale:
 
 Document all credible opportunities in the audit note, including deferred or rejected ones. If an opportunity is fixed, update its status to `fixed` and record the verification result. If fewer than three opportunities were identified, explain the constrained scope or search surfaces checked in `Notes / Risks`.
 
-If the audit note exists only for coordination, leave it uncommitted and mention the path in the final response. If the user asks for a persistent audit artifact, include it in the commit or PR.
+If the audit note exists only for coordination, leave it uncommitted and mention the path in the final response. If the user asks for a persistent audit artifact, include it in the commit or PR. If the audit note cannot be written, include the full opportunity table in the final response rather than a summary.
 
 ## Delegation Contract
 
@@ -157,6 +167,17 @@ Follow repository conventions for branch names, commits, PR title, and PR body. 
 
 Do not publish a PR for audit mode, empty diffs, or changes that fail relevant verification without a clear explanation. If PR publishing is impossible due to auth, remote, or tooling, report the blocker and provide the exact branch, commit, title, and body needed to publish manually.
 
+## Blocked PR Handoff
+
+When implementation mode produces changes but PR publishing is blocked, report:
+
+- Blocker reason.
+- Current branch.
+- Changed files.
+- Suggested PR title.
+- Suggested PR body.
+- Verification commands and results.
+
 ## Final Response
 
 Report:
@@ -167,3 +188,11 @@ Report:
 - Changes made or, in audit mode, ranked recommendations.
 - Verification performed.
 - Branch, commit, or PR link when available.
+
+End with this compliance checklist:
+
+- Audit documented: path or inline full table.
+- Opportunities considered: count.
+- Opportunity statuses updated: yes or no.
+- Verification run: command or not run with reason.
+- PR: published, not applicable for audit, or blocked with reason.

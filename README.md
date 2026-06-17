@@ -17,6 +17,16 @@ Use it when you want an agent to inspect a repo or folder, find the best cleanup
 - Publishes a PR by default for implementation modes unless repo or user instructions prohibit it.
 - Follows repo-local instructions such as `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, and contribution docs.
 
+## Required Behavior
+
+The skill uses a few hard gates to keep runs accountable:
+
+- Before editing in `cleanup` or `add-test`, the agent must document candidate opportunities in the audit note.
+- If the audit note cannot be written, the agent must include the full opportunity table in the final response.
+- If fewer than three credible opportunities are found, the agent must document what it checked and why the list is short.
+- For implementation modes, the agent must publish a PR after verification or explicitly mark publishing as blocked.
+- If PR publishing is blocked, the agent must provide the blocker reason, current branch, changed files, suggested PR title, suggested PR body, and verification run.
+
 ## Install
 
 This repository is a folder-based Agent Skill. The required file is [`SKILL.md`](SKILL.md).
@@ -104,6 +114,8 @@ For an implementation run, the agent should report:
 - Branch, commit, or PR link when available.
 
 For `audit`, the agent should report ranked recommendations with confidence, rationale, expected verification, and next action.
+
+Every run should end with a compliance checklist covering audit documentation, opportunity count, status updates, verification, and PR state.
 
 ## Safety Notes
 
