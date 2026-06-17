@@ -53,7 +53,15 @@ Avoid weakening production code, exporting internals solely for tests, adding ru
 
 ### audit
 
-Do not edit files. Produce a ranked list of opportunities with mode, scope, rationale, confidence, expected verification, and recommended next action.
+Do not edit source files. Produce a ranked list of opportunities with mode, scope, rationale, confidence, expected verification, and recommended next action.
+
+Write an audit note by default when local file writes are appropriate:
+
+```text
+.agents/private/i-have-some-token-left/audits/YYYY-MM-DDTHHMMSSZ-audit.md
+```
+
+Use UTC for the timestamp. If writing a local note is not appropriate for the host environment, return the audit in the final response instead. Do not commit audit notes unless the user explicitly asks.
 
 ## Workflow
 
@@ -62,11 +70,48 @@ Do not edit files. Produce a ranked list of opportunities with mode, scope, rati
 3. Discover the stack and cheap verification commands from package metadata, scripts, CI config, and existing tests.
 4. Inspect the requested path or repository root using fast search tools. For cleanup, check references before deleting. For add-test, inspect nearby tests and coverage signals when available.
 5. Identify top opportunities. Rank by impact, confidence, isolation, and verification cost.
-6. Select up to three non-overlapping opportunities. Prefer one excellent small opportunity over three mediocre ones.
-7. If the host supports subagents or parallel workers, delegate up to three workstreams, one opportunity each. If not, execute sequentially. The coordinator remains responsible for final integration, review, and verification.
-8. Implement narrowly. Keep diffs small enough that a reviewer can understand the PR quickly.
-9. Run focused verification first, then broader checks when cheap and relevant. If a check cannot run or fails for an unrelated existing reason, record the command and evidence.
-10. Prepare a PR when changes are complete. Publish it when the host has git, remote, and PR tooling access and the user has not forbidden publishing. Otherwise leave the branch or patch plus a ready-to-use PR title and body.
+6. Write an audit note for `audit` mode, non-trivial scans, or delegated workstreams when local file writes are appropriate. Use it as the coordination record, not as a committed artifact by default.
+7. Select up to three non-overlapping opportunities. Prefer one excellent small opportunity over three mediocre ones.
+8. If the host supports subagents or parallel workers, delegate up to three workstreams, one opportunity each. If not, execute sequentially. The coordinator remains responsible for final integration, review, and verification.
+9. Implement narrowly. Keep diffs small enough that a reviewer can understand the PR quickly.
+10. Run focused verification first, then broader checks when cheap and relevant. If a check cannot run or fails for an unrelated existing reason, record the command and evidence.
+11. Prepare a PR when changes are complete. Publish it when the host has git, remote, and PR tooling access and the user has not forbidden publishing. Otherwise leave the branch or patch plus a ready-to-use PR title and body.
+
+## Audit Notes
+
+Create audit notes at:
+
+```text
+.agents/private/i-have-some-token-left/audits/YYYY-MM-DDTHHMMSSZ-audit.md
+```
+
+Use this shape:
+
+```markdown
+# i-have-some-token-left audit
+
+Scope:
+Mode:
+Timestamp:
+Repo instructions found:
+Verification commands discovered:
+
+## Ranked Opportunities
+
+1. Title
+   Mode:
+   Files:
+   Rationale:
+   Confidence:
+   Verification:
+   Recommended action:
+
+## Selected Work
+
+## Notes / Risks
+```
+
+If the audit note exists only for coordination, leave it uncommitted and mention the path in the final response. If the user asks for a persistent audit artifact, include it in the commit or PR.
 
 ## Delegation Contract
 
@@ -96,6 +141,7 @@ Report:
 
 - Scope and mode used.
 - Opportunities considered and selected.
+- Audit note path when one was written.
 - Changes made or, in audit mode, ranked recommendations.
 - Verification performed.
 - Branch, commit, or PR link when available.

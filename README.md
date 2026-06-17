@@ -9,6 +9,7 @@ Use it when you want an agent to inspect a repo or folder, find the best cleanup
 - Audits a repository or optional path for useful maintenance opportunities.
 - Supports `cleanup`, `add-test`, and `audit` modes.
 - Ranks opportunities before editing code.
+- Writes audit notes for audit mode, non-trivial scans, or delegated workstreams.
 - Works on up to three non-overlapping opportunities, using subagents when the host supports them.
 - Keeps changes small, reviewable, and verification-oriented.
 - Follows repo-local instructions such as `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, and contribution docs.
@@ -53,7 +54,17 @@ If no mode is given, the agent inspects both cleanup and test opportunities, cho
 
 `add-test` adds focused coverage for existing behavior. It should follow the repository's existing test style and avoid changing production code purely to make tests easier.
 
-`audit` only reports ranked opportunities. It does not edit files or publish a PR.
+`audit` reports ranked opportunities and, when local file writes are appropriate, writes an audit note. It does not edit source files or publish a PR.
+
+## Audit Notes
+
+Audit notes are written here by default:
+
+```text
+.agents/private/i-have-some-token-left/audits/YYYY-MM-DDTHHMMSSZ-audit.md
+```
+
+The note captures scope, mode, discovered repo instructions, verification commands, ranked opportunities, selected work, and risks. These notes are working artifacts and should not be committed unless you explicitly ask the agent to include them.
 
 ## Expected Output
 
@@ -61,6 +72,7 @@ For an implementation run, the agent should report:
 
 - Scope and mode used.
 - Opportunities considered and selected.
+- Audit note path, when one was written.
 - Changes made.
 - Verification commands and results.
 - Branch, commit, or PR link when available.
