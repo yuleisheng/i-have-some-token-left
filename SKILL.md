@@ -1,6 +1,6 @@
 ---
 name: i-have-some-token-left
-description: Opportunistic repository maintenance workflow. Use when the user invokes "i-have-some-token-left" or asks an agent to spend spare budget finding and implementing small, high-confidence cleanup or test-coverage improvements, optionally scoped to a path and mode cleanup, add-test, or audit, then verify and prepare or publish a PR following repo-local instructions.
+description: Opportunistic repository maintenance workflow. Use when the user invokes "i-have-some-token-left" or asks an agent to spend spare budget finding and implementing small, high-confidence cleanup or test-coverage improvements, optionally scoped to a path and mode cleanup, add-test, or audit, then document ranked opportunities, verify, and publish or prepare a PR following repo-local instructions.
 ---
 
 # I Have Some Token Left
@@ -53,7 +53,7 @@ Avoid weakening production code, exporting internals solely for tests, adding ru
 
 ### audit
 
-Do not edit source files. Produce a ranked list of opportunities with mode, scope, rationale, confidence, expected verification, and recommended next action.
+Do not edit source files. Produce a ranked list of opportunities with priority, mode, scope, rationale, confidence, expected verification, and recommended next action.
 
 Write an audit note by default when local file writes are appropriate:
 
@@ -69,13 +69,34 @@ Use UTC for the timestamp. If writing a local note is not appropriate for the ho
 2. Confirm scope, mode, current branch, and dirty worktree. Do not overwrite unrelated user changes.
 3. Discover the stack and cheap verification commands from package metadata, scripts, CI config, and existing tests.
 4. Inspect the requested path or repository root using fast search tools. For cleanup, check references before deleting. For add-test, inspect nearby tests and coverage signals when available.
-5. Identify top opportunities. Rank by impact, confidence, isolation, and verification cost.
-6. Write an audit note for `audit` mode, non-trivial scans, or delegated workstreams when local file writes are appropriate. Use it as the coordination record, not as a committed artifact by default.
-7. Select up to three non-overlapping opportunities. Prefer one excellent small opportunity over three mediocre ones.
-8. If the host supports subagents or parallel workers, delegate up to three workstreams, one opportunity each. If not, execute sequentially. The coordinator remains responsible for final integration, review, and verification.
-9. Implement narrowly. Keep diffs small enough that a reviewer can understand the PR quickly.
-10. Run focused verification first, then broader checks when cheap and relevant. If a check cannot run or fails for an unrelated existing reason, record the command and evidence.
-11. Prepare a PR when changes are complete. Publish it when the host has git, remote, and PR tooling access and the user has not forbidden publishing. Otherwise leave the branch or patch plus a ready-to-use PR title and body.
+5. Identify several candidate opportunities before selecting work. As a default heuristic, look for about 3-7 credible opportunities when the scope is large enough. If fewer than three credible opportunities exist, record what surfaces were checked and why the list is short.
+6. Rank opportunities by priority, impact, confidence, isolation, and verification cost.
+7. Write or update an audit note for every run when local file writes are appropriate. Use it as the coordination record, not as a committed artifact by default.
+8. Select up to three non-overlapping opportunities. Prefer one excellent small opportunity over three mediocre ones.
+9. If the host supports subagents or parallel workers, delegate up to three workstreams, one opportunity each. If not, execute sequentially. The coordinator remains responsible for final integration, review, and verification.
+10. Implement narrowly. Keep diffs small enough that a reviewer can understand the PR quickly.
+11. Update the audit note as work proceeds. Mark each opportunity as `identified`, `selected`, `fixed`, `deferred`, `blocked`, or `rejected`.
+12. Run focused verification first, then broader checks when cheap and relevant. If a check cannot run or fails for an unrelated existing reason, record the command and evidence.
+13. For implementation modes, publish a PR by default after verification unless repo-local instructions or the user explicitly prohibit publishing, or publishing is impossible because auth, remote, or PR tooling is unavailable. If publishing is blocked, leave a branch or patch plus a ready-to-use PR title and body.
+
+## Opportunity Ranking
+
+Aim for enough candidates to make prioritization meaningful. Do not stop at the first decent idea unless the scoped code is genuinely small.
+
+Use these priority labels:
+
+- `P1`: high-confidence, low-risk, useful to do now.
+- `P2`: useful, but lower impact, higher effort, or needs more verification.
+- `P3`: speculative, nice-to-have, or too broad for this run.
+
+Use these status labels:
+
+- `identified`: found but not selected yet.
+- `selected`: chosen for this run.
+- `fixed`: implemented and verified or verification attempted.
+- `deferred`: worth considering later.
+- `blocked`: could not proceed due to missing context, tooling, auth, or unsafe risk.
+- `rejected`: investigated and intentionally not worth doing.
 
 ## Audit Notes
 
@@ -95,21 +116,22 @@ Mode:
 Timestamp:
 Repo instructions found:
 Verification commands discovered:
+Short-list rationale:
 
 ## Ranked Opportunities
 
-1. Title
-   Mode:
-   Files:
-   Rationale:
-   Confidence:
-   Verification:
-   Recommended action:
+| ID | Priority | Mode | Status | Files | Rationale | Confidence | Verification | Recommended action |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| O1 | P1 | add-test | selected | path/to/file | Missing edge coverage | High | test command | Add focused test |
 
 ## Selected Work
 
+- O1:
+
 ## Notes / Risks
 ```
+
+Document all credible opportunities in the audit note, including deferred or rejected ones. If an opportunity is fixed, update its status to `fixed` and record the verification result. If fewer than three opportunities were identified, explain the constrained scope or search surfaces checked in `Notes / Risks`.
 
 If the audit note exists only for coordination, leave it uncommitted and mention the path in the final response. If the user asks for a persistent audit artifact, include it in the commit or PR.
 
@@ -126,14 +148,14 @@ Do not let workers choose overlapping files unless the coordinator explicitly se
 
 ## PR Standard
 
-Follow repository conventions for branch names, commits, PR title, and PR body. If no convention exists, use a clear maintenance title and include:
+Follow repository conventions for branch names, commits, PR title, and PR body. For implementation modes, publish a PR by default unless repo-local instructions or the user explicitly prohibit it. If no convention exists, use a clear maintenance title and include:
 
 - Summary of changes.
 - Why the opportunity was selected.
 - Verification commands and results.
 - Any skipped checks or residual risks.
 
-Do not publish a PR for audit mode, empty diffs, or changes that fail relevant verification without a clear explanation.
+Do not publish a PR for audit mode, empty diffs, or changes that fail relevant verification without a clear explanation. If PR publishing is impossible due to auth, remote, or tooling, report the blocker and provide the exact branch, commit, title, and body needed to publish manually.
 
 ## Final Response
 

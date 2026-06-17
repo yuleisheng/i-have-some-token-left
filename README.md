@@ -8,10 +8,13 @@ Use it when you want an agent to inspect a repo or folder, find the best cleanup
 
 - Audits a repository or optional path for useful maintenance opportunities.
 - Supports `cleanup`, `add-test`, and `audit` modes.
-- Ranks opportunities before editing code.
-- Writes audit notes for audit mode, non-trivial scans, or delegated workstreams.
+- Looks for several candidate opportunities before selecting work.
+- Ranks opportunities by priority, confidence, isolation, and verification cost.
+- Writes audit notes for every run when local file writes are appropriate.
+- Tracks each opportunity as identified, selected, fixed, deferred, blocked, or rejected.
 - Works on up to three non-overlapping opportunities, using subagents when the host supports them.
 - Keeps changes small, reviewable, and verification-oriented.
+- Publishes a PR by default for implementation modes unless repo or user instructions prohibit it.
 - Follows repo-local instructions such as `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, and contribution docs.
 
 ## Install
@@ -48,6 +51,8 @@ The path is optional. If no path is given, the skill uses the repository root.
 
 If no mode is given, the agent inspects both cleanup and test opportunities, chooses the smallest high-confidence improvement, states the chosen mode, and proceeds.
 
+The skill asks the agent to identify several candidate opportunities before selecting work. As a default heuristic, it looks for about 3-7 credible opportunities when the scoped code is large enough. If fewer than three exist, the agent should explain what it checked and why the list is short.
+
 ## Modes
 
 `cleanup` removes dead code and improves obvious bad code while preserving public behavior. It should not intentionally change APIs, CLI behavior, UI behavior, request or response shapes, persistence semantics, validation rules, or error behavior.
@@ -58,13 +63,34 @@ If no mode is given, the agent inspects both cleanup and test opportunities, cho
 
 ## Audit Notes
 
-Audit notes are written here by default:
+Audit notes are written here by default for every run when local file writes are appropriate:
 
 ```text
 .agents/private/i-have-some-token-left/audits/YYYY-MM-DDTHHMMSSZ-audit.md
 ```
 
-The note captures scope, mode, discovered repo instructions, verification commands, ranked opportunities, selected work, and risks. These notes are working artifacts and should not be committed unless you explicitly ask the agent to include them.
+The note captures scope, mode, discovered repo instructions, verification commands, ranked opportunities, selected work, and risks. Each opportunity should have an ID, priority, mode, status, files, rationale, confidence, verification, and recommended action.
+
+Priority labels:
+
+- `P1`: high-confidence, low-risk, useful to do now.
+- `P2`: useful, but lower impact, higher effort, or needs more verification.
+- `P3`: speculative, nice-to-have, or too broad for the run.
+
+Status labels:
+
+- `identified`
+- `selected`
+- `fixed`
+- `deferred`
+- `blocked`
+- `rejected`
+
+These notes are working artifacts and should not be committed unless you explicitly ask the agent to include them.
+
+## PR Behavior
+
+For `cleanup` and `add-test`, the agent should publish a PR by default after verification unless repo-local instructions or user instructions explicitly prohibit it. If publishing is blocked by missing auth, remote, or PR tooling, the agent should leave a branch or patch plus a ready-to-use PR title and body.
 
 ## Expected Output
 
